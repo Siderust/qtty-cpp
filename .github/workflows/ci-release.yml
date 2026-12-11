@@ -15,6 +15,11 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Download DEB artifact
         uses: actions/download-artifact@v4
         with:
@@ -27,11 +32,14 @@ jobs:
           name: qtty-cpp-rpm
           path: dist/
 
+      - name: Extract Commitizen release notes
+        run: python3 scripts/commitizen-release-notes.py "$GITHUB_REF_NAME" "$RUNNER_TEMP/release-notes.md"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
+          body_path: ${{ runner.temp }}/release-notes.md
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
@@ -83,6 +91,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No package repository changes"
           else
-            git commit -m "Update package repositories"
+            git commit -m "chore(packages): update APT and RPM repositories"
             git push origin main
           fi
