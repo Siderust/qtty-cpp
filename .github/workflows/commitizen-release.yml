@@ -39,6 +39,8 @@ jobs:
           from pathlib import Path
           old, new = sys.argv[1:]
           assert re.search(r"^project\(.* VERSION " + re.escape(new) + r"\b", Path("CMakeLists.txt").read_text(), re.M)
+          for kind, value in zip(("major", "minor", "patch"), new.split(".")):
+              assert f"int {kind} = {value};" in Path("include/qtty/qtty.hpp").read_text()
           before = Path(os.environ["RUNNER_TEMP"], "changelog-before.md").read_text()
           after = Path("CHANGELOG.md").read_text()
           header = re.search(r"^## \[" + re.escape(old) + r"\]", before, re.M)
