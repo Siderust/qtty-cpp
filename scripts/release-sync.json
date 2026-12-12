@@ -1,0 +1,24 @@
+{
+  "fields": [
+    {
+      "path": "CMakeLists.txt",
+      "pattern": "^project\\([^\\n]* VERSION (?P<version>\\d+\\.\\d+\\.\\d+) LANGUAGES CXX\\)$"
+    },
+    {
+      "path": "include/qtty/qtty.hpp",
+      "pattern": "^\\s*int major = (?P<version>\\d+);$",
+      "kind": "major"
+    },
+    {
+      "path": "include/qtty/qtty.hpp",
+      "pattern": "^\\s*int minor = (?P<version>\\d+);$",
+      "kind": "minor"
+    },
+    {
+      "path": "include/qtty/qtty.hpp",
+      "pattern": "^\\s*int patch = (?P<version>\\d+);$",
+      "kind": "patch"
+    }
+  ],
+  "cargo_locks": []
+}
