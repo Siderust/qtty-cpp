@@ -7,90 +7,9 @@ on:
         required: true
 
 jobs:
-  release:
-    name: GitHub Release + APT/RPM repositories
-    runs-on: ubuntu-22.04
-
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout source repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Download DEB artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: qtty-cpp-deb
-          path: dist/
-
-      - name: Download RPM artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: qtty-cpp-rpm
-          path: dist/
-
-      - name: Extract Commitizen release notes
-        run: python3 scripts/commitizen-release-notes.py "$GITHUB_REF_NAME" "$RUNNER_TEMP/release-notes.md"
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-          body_path: ${{ runner.temp }}/release-notes.md
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
-      - name: Checkout Pages repository
-        uses: actions/checkout@v4
-        with:
-          repository: Siderust/siderust.github.io
-          token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
-          path: pages
-          ref: main
-
-      - name: Install repository tools
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            dpkg-dev \
-            createrepo-c
-
-      - name: Update APT/RPM repositories
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          mkdir -p pages/apt
-          mkdir -p pages/rpm
-
-          cp dist/*.deb pages/apt/
-          cp dist/*.rpm pages/rpm/
-
-          cd pages/apt
-          dpkg-scanpackages . /dev/null | gzip -9c > Packages.gz
-
-          cd ../rpm
-          createrepo_c .
-
-      - name: Commit package repository updates
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd pages
-
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          git add apt rpm
-
-          if git diff --cached --quiet; then
-            echo "No package repository changes"
-          else
-            git commit -m "chore(packages): update APT and RPM repositories"
-            git push origin main
-          fi
+  publish:
+    uses: Siderust/DevOps/.github/workflows/publish-cpp.yml@9c8f9ddfae481c666bcc047d8702f021b7f18228
+    with:
+      artifact-prefix: qtty-cpp
+    secrets:
+      PAGES_DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
